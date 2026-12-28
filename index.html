@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>雷歐奈達・香港迷你社區重組句子挑戰（3D 測試版）</title>
+  <title>香港迷你社區重組句子挑戰（3D 測試版・方案 A 角色）</title>
   <style>
     :root {
       --bg-hud: rgba(16, 24, 39, 0.78);
@@ -12,9 +12,7 @@
       --muted: #475569;
       --accent: #0284c7;
       --accent-2: #16a34a;
-      --gold: #eab308;
       --danger: #dc2626;
-      --radius: 14px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -26,7 +24,6 @@
     #canvas-wrap { position: fixed; inset: 0; }
     canvas { display: block; }
 
-    /* Top HUD */
     .hud-top {
       position: fixed; top: 12px; left: 12px; right: 12px;
       display: flex; justify-content: space-between; align-items: flex-start;
@@ -40,15 +37,11 @@
     }
     #radar { width: 100%; height: 100%; display: block; }
 
-    .stats-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;
-      pointer-events: auto;
-    }
+    .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; pointer-events: auto; }
     .stat-pill {
       background: var(--bg-hud); color: #fff; padding: 8px 14px;
       border-radius: 999px; font-weight: 700; font-size: 14px;
       backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.18);
-      display: flex; align-items: center; gap: 6px;
     }
     .btn-mini {
       background: rgba(255,255,255,0.92); color: var(--ink); border: none;
@@ -57,7 +50,6 @@
     }
     .btn-mini:active { transform: scale(0.96); }
 
-    /* Center Prompt */
     #interact-prompt {
       position: fixed; bottom: 24%; left: 50%; transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.9); color: #fff; padding: 12px 22px;
@@ -65,8 +57,6 @@
       display: none; z-index: 12; border: 2px solid #38bdf8;
       box-shadow: 0 10px 28px rgba(0,0,0,0.4); cursor: pointer;
     }
-
-    /* Floating score popup */
     #toast {
       position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.92); color: #fde047;
@@ -76,25 +66,18 @@
     }
     #toast.show { opacity: 1; }
 
-    /* Touch Controls */
-    #touch-controls {
-      position: fixed; inset: 0; pointer-events: none; z-index: 11; display: none;
-    }
+    #touch-controls { position: fixed; inset: 0; pointer-events: none; z-index: 11; display: none; }
     .joystick-zone {
       position: fixed; left: 22px; bottom: 24px; width: 132px; height: 132px;
       border-radius: 50%; background: rgba(15, 23, 42, 0.35);
-      border: 2px solid rgba(255,255,255,0.4); pointer-events: auto;
-      touch-action: none;
+      border: 2px solid rgba(255,255,255,0.4); pointer-events: auto; touch-action: none;
     }
     .joystick-knob {
       position: absolute; left: 50%; top: 50%; width: 54px; height: 54px;
       margin: -27px 0 0 -27px; border-radius: 50%;
       background: rgba(255,255,255,0.88); box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
-    .action-cluster {
-      position: fixed; right: 20px; bottom: 26px;
-      display: flex; flex-direction: column; gap: 10px; pointer-events: auto;
-    }
+    .action-cluster { position: fixed; right: 20px; bottom: 26px; display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
     .touch-btn {
       border: none; border-radius: 999px; padding: 14px 18px;
       font-weight: 800; font-size: 15px; color: #fff;
@@ -104,7 +87,6 @@
     .touch-btn.alt { background: rgba(22, 163, 74, 0.92); }
     .touch-btn.warn { background: rgba(234, 179, 8, 0.95); color: #0f172a; display: none; }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
       backdrop-filter: blur(5px); display: none; align-items: center;
@@ -118,21 +100,11 @@
     }
     .modal-card h2 { margin: 0 0 8px; font-size: 22px; }
     .sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; line-height: 1.5; }
-    .legend-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px; margin-bottom: 16px;
-    }
-    .legend-item {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
-      padding: 10px 12px; font-size: 13px; line-height: 1.45;
-    }
+    .legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .legend-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.45; }
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 
-    /* Sentence Builder */
-    .slot-area, .pool-area {
-      display: flex; flex-wrap: wrap; gap: 10px; min-height: 60px;
-      padding: 12px; border-radius: 14px; margin-bottom: 14px;
-    }
+    .slot-area, .pool-area { display: flex; flex-wrap: wrap; gap: 10px; min-height: 60px; padding: 12px; border-radius: 14px; margin-bottom: 14px; }
     .slot-area { background: #eff6ff; border: 2px dashed #38bdf8; }
     .pool-area { background: #f1f5f9; border: 1px solid #cbd5e1; }
     .word-chip {
@@ -147,28 +119,17 @@
     .feedback.ok { color: var(--accent-2); }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
-    .btn {
-      border: none; border-radius: 12px; padding: 12px 18px; font-size: 15px;
-      font-weight: 700; cursor: pointer;
-    }
+    .btn { border: none; border-radius: 12px; padding: 12px 18px; font-size: 15px; font-weight: 700; cursor: pointer; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-success { background: var(--accent-2); color: #fff; }
     .btn-secondary { background: #e2e8f0; color: var(--ink); }
 
-    /* Leaderboard */
-    .form-grid {
-      display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px; margin-bottom: 14px;
-    }
-    .form-grid input {
-      padding: 11px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px;
-    }
+    .form-grid { display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px; margin-bottom: 14px; }
+    .form-grid input { padding: 11px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
     th { background: #f8fafc; font-weight: 800; }
-    .badge {
-      display: inline-block; padding: 2px 7px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; margin-left: 4px;
-    }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 4px; }
     .badge-clear { background: #dcfce7; color: #166534; }
     .badge-perfect { background: #fef9c3; color: #854d0e; }
 
@@ -201,22 +162,17 @@
   <div id="interact-prompt">按 E 或點擊進入重組句子挑戰</div>
 
   <div id="touch-controls">
-    <div class="joystick-zone" id="joystick-zone">
-      <div class="joystick-knob" id="joystick-knob"></div>
-    </div>
+    <div class="joystick-zone" id="joystick-zone"><div class="joystick-knob" id="joystick-knob"></div></div>
     <div class="action-cluster">
       <button class="touch-btn warn" id="touch-interact">進入任務</button>
       <button class="touch-btn alt" id="touch-vehicle">切換載具</button>
     </div>
   </div>
 
-  <!-- Start / Guide Modal -->
   <div class="modal-backdrop open" id="guide-modal">
     <div class="modal-card">
-      <h2>🏙️ 香港迷你社區：重組句子挑戰（3D 測試版）</h2>
-      <p class="sub">
-        喺 <strong>3 分鐘</strong>內騎單車、踩滑板車或步行穿梭香港迷你社區，走入發光光柱完成<strong>小四中文重組句子</strong>！
-      </p>
+      <h2>🏙️ 香港迷你社區：重組句子挑戰（方案 A 角色）</h2>
+      <p class="sub">喺 <strong>3 分鐘</strong>內騎單車、踩滑板車或步行穿梭香港迷你社區，走入發光光柱完成<strong>小四中文重組句子</strong>！</p>
       <div class="legend-grid">
         <div class="legend-item"><span class="dot" style="background:#22c55e;"></span><strong>綠色光柱（易・100分）</strong><br>基本句式與方位搭配</div>
         <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span><strong>藍色光柱（中・200分）</strong><br>把字句、被字句與轉折複句</div>
@@ -224,8 +180,8 @@
       </div>
       <div class="legend-grid">
         <div class="legend-item"><strong>🎯 分開額外加分</strong><br>・限時內完成全部 6 題：<strong>+100 分</strong><br>・整局零失誤（0 次答錯）：<strong>+100 分</strong></div>
-        <div class="legend-item"><strong>🕹️ 操作說明</strong><br>・電腦：<code>WASD</code> / 方向鍵移動、<code>C</code> 切載具、<code>E</code> 互動<br>・iPad：左下搖桿移動、右下按鈕切載具／互動</div>
-        <div class="legend-item"><strong>🔁 答錯規則</strong><br>答錯唔會關閉標記，會提示並畀你重試，直到排啱為止。</div>
+        <div class="legend-item"><strong>🕹️ 操作說明</strong><br>・電腦：<code>WASD</code> / 方向鍵、<code>C</code> 切載具、<code>E</code> 互動<br>・iPad：左下搖桿、右下按鈕</div>
+        <div class="legend-item"><strong>🔁 答錯規則</strong><br>答錯唔會關閉標記，會提示並畀你重試。</div>
       </div>
       <div class="btn-row">
         <button class="btn btn-secondary" id="btn-open-board-start">查看積分榜</button>
@@ -234,14 +190,13 @@
     </div>
   </div>
 
-  <!-- Sentence Puzzle Modal -->
   <div class="modal-backdrop" id="puzzle-modal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <h2 id="puzzle-title">地點挑戰</h2>
         <span class="stat-pill" id="puzzle-meta" style="background:#0f172a;">難度</span>
       </div>
-      <p class="sub" id="puzzle-hint">請點擊下方詞語卡，按正確語序重組句子（可點擊已排詞卡退回）。</p>
+      <p class="sub" id="puzzle-hint"></p>
       <div class="slot-area" id="slot-area"></div>
       <div class="pool-area" id="pool-area"></div>
       <div class="feedback" id="puzzle-feedback"></div>
@@ -253,7 +208,6 @@
     </div>
   </div>
 
-  <!-- End / Leaderboard Modal -->
   <div class="modal-backdrop" id="board-modal">
     <div class="modal-card">
       <h2 id="board-title">🏆 全班積分榜</h2>
@@ -265,15 +219,7 @@
       </div>
       <div class="feedback" id="board-status"></div>
       <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>班別</th>
-            <th>學生</th>
-            <th>分數</th>
-            <th>獎章</th>
-          </tr>
-        </thead>
+        <thead><tr><th>#</th><th>班別</th><th>學生</th><th>分數</th><th>獎章</th></tr></thead>
         <tbody id="leaderboard-body"></tbody>
       </table>
       <div class="btn-row" style="margin-top:16px;">
@@ -286,49 +232,17 @@
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.165.0/build/three.module.js';
 
-    // === 1. Google Apps Script 排行榜設定（貼上你嘅 Web App /exec 網址） ===
     const LEADERBOARD_API_URL = '';
     const LOCAL_STORAGE_KEY = 'hk_gta_sentence_board_v1';
-    const GAME_DURATION_SEC = 180; // 3 分鐘
+    const GAME_DURATION_SEC = 180;
 
-    // === 2. 小四中文科重組句子示範題庫（6 個社區標記點，日後可擴充至 10-20 個） ===
     const MISSIONS = [
-      {
-        id: 1, place: '社區公園', x: -55, z: -45, difficulty: 'easy', baseScore: 100,
-        chunks: ['在草地上', '小狗', '開心地', '奔跑'],
-        answer: '小狗在草地上開心地奔跑。',
-        hint: '基本句式：邊個（主語）＋喺邊度＋點樣＋做咩'
-      },
-      {
-        id: 2, place: '屋苑巴士站', x: 58, z: -50, difficulty: 'easy', baseScore: 100,
-        chunks: ['準時', '巴士', '駛進', '車站'],
-        answer: '巴士準時駛進車站。',
-        hint: '留意時間／情態副詞放喺動詞前面'
-      },
-      {
-        id: 3, place: '街市超級市場', x: -62, z: 48, difficulty: 'medium', baseScore: 200,
-        chunks: ['媽媽', '把', '新鮮的', '蔬菜', '放進購物籃'],
-        answer: '媽媽把新鮮的蔬菜放進購物籃。',
-        hint: '「把」字句：施事者＋把＋受事者＋動作'
-      },
-      {
-        id: 4, place: '社區圖書館', x: 64, z: 44, difficulty: 'medium', baseScore: 200,
-        chunks: ['書架上的', '圖書', '被', '管理員', '整齊地排好'],
-        answer: '書架上的圖書被管理員整齊地排好。',
-        hint: '「被」字句：受事者＋被＋施事者＋動作'
-      },
-      {
-        id: 5, place: '郵政局', x: 0, z: -78, difficulty: 'medium', baseScore: 200,
-        chunks: ['雖然', '下着毛毛雨', '可是', '郵差仍堅持送信'],
-        answer: '雖然下着毛毛雨，可是郵差仍堅持送信。',
-        hint: '轉折複句：雖然……可是……'
-      },
-      {
-        id: 6, place: '海濱學校', x: 4, z: 76, difficulty: 'hard', baseScore: 300,
-        chunks: ['只要', '我們愛護環境', '社區就會', '變得更美好'],
-        answer: '只要我們愛護環境，社區就會變得更美好。',
-        hint: '條件複句：只要……就……'
-      }
+      { id: 1, place: '社區公園', x: -55, z: -45, difficulty: 'easy', baseScore: 100, chunks: ['在草地上', '小狗', '開心地', '奔跑'], answer: '小狗在草地上開心地奔跑。', hint: '基本句式：邊個（主語）＋喺邊度＋點樣＋做咩' },
+      { id: 2, place: '屋苑巴士站', x: 58, z: -50, difficulty: 'easy', baseScore: 100, chunks: ['準時', '巴士', '駛進', '車站'], answer: '巴士準時駛進車站。', hint: '留意時間／情態副詞放喺動詞前面' },
+      { id: 3, place: '街市超級市場', x: -62, z: 48, difficulty: 'medium', baseScore: 200, chunks: ['媽媽', '把', '新鮮的', '蔬菜', '放進購物籃'], answer: '媽媽把新鮮的蔬菜放進購物籃。', hint: '「把」字句：施事者＋把＋受事者＋動作' },
+      { id: 4, place: '社區圖書館', x: 64, z: 44, difficulty: 'medium', baseScore: 200, chunks: ['書架上的', '圖書', '被', '管理員', '整齊地排好'], answer: '書架上的圖書被管理員整齊地排好。', hint: '「被」字句：受事者＋被＋施事者＋動作' },
+      { id: 5, place: '郵政局', x: 0, z: -78, difficulty: 'medium', baseScore: 200, chunks: ['雖然', '下着毛毛雨', '可是', '郵差仍堅持送信'], answer: '雖然下着毛毛雨，可是郵差仍堅持送信。', hint: '轉折複句：雖然……可是……' },
+      { id: 6, place: '海濱學校', x: 4, z: 76, difficulty: 'hard', baseScore: 300, chunks: ['只要', '我們愛護環境', '社區就會', '變得更美好'], answer: '只要我們愛護環境，社區就會變得更美好。', hint: '條件複句：只要……就……' }
     ];
 
     const DIFF_META = {
@@ -337,16 +251,13 @@
       hard:   { label: '難（300分）', color: 0xeab308, hex: '#eab308' }
     };
 
-    // === 3. Web Audio 輕量音效 ===
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
     function playTone(freq, duration = 0.14, type = 'sine') {
       try {
         if (!audioCtx) audioCtx = new AudioCtx();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
         osc.connect(gain); gain.connect(audioCtx.destination);
@@ -354,28 +265,20 @@
       } catch (_) {}
     }
 
-    // === 4. Canvas 動態貼圖產生器（單一 HTML 內建，免額外檔案） ===
     function makeRoadTexture() {
       const c = document.createElement('canvas'); c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, 512, 512);
-      // 瀝青顆粒
       for (let i = 0; i < 4500; i++) {
         const v = 45 + Math.floor(Math.random() * 35);
         ctx.fillStyle = `rgb(${v},${v+6},${v+14})`;
         ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
       }
-      // 雙黃線
-      ctx.fillStyle = '#facc15';
-      ctx.fillRect(250, 0, 4, 512); ctx.fillRect(258, 0, 4, 512);
-      // 白虛線
+      ctx.fillStyle = '#facc15'; ctx.fillRect(250, 0, 4, 512); ctx.fillRect(258, 0, 4, 512);
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      for (let y = 16; y < 512; y += 64) {
-        ctx.fillRect(126, y, 4, 34); ctx.fillRect(382, y, 4, 34);
-      }
+      for (let y = 16; y < 512; y += 64) { ctx.fillRect(126, y, 4, 34); ctx.fillRect(382, y, 4, 34); }
       const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(3, 3);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 3);
       return tex;
     }
 
@@ -383,19 +286,15 @@
       const c = document.createElement('canvas'); c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
       ctx.fillStyle = wallHex; ctx.fillRect(0, 0, 512, 512);
-      // 紙皮石格線
       ctx.strokeStyle = 'rgba(15,23,42,0.14)'; ctx.lineWidth = 1;
       for (let x = 0; x < 512; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke(); }
       for (let y = 0; y < 512; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke(); }
-      // 窗戶與冷氣機
       for (let row = 0; row < 6; row++) {
         for (let col = 0; col < 4; col++) {
           const x = 36 + col * 118, y = 32 + row * 78;
           ctx.fillStyle = '#1e293b'; ctx.fillRect(x, y, 64, 42);
-          const lit = Math.random() < windowLitProb;
-          ctx.fillStyle = lit ? '#fef08a' : '#7dd3fc';
+          ctx.fillStyle = Math.random() < windowLitProb ? '#fef08a' : '#7dd3fc';
           ctx.fillRect(x + 4, y + 4, 56, 34);
-          // 冷氣機
           ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x + 70, y + 14, 24, 18);
         }
       }
@@ -410,8 +309,7 @@
       ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 128);
       ctx.strokeStyle = fg; ctx.lineWidth = 8; ctx.strokeRect(10, 10, 492, 108);
       ctx.fillStyle = fg; ctx.font = 'bold 54px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(text, 256, 66);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 256, 66);
       return new THREE.CanvasTexture(c);
     }
 
@@ -419,14 +317,11 @@
       const c = document.createElement('canvas'); c.width = 32; c.height = 256;
       const ctx = c.getContext('2d');
       const g = ctx.createLinearGradient(0, 0, 0, 256);
-      g.addColorStop(0, '#0284c7');
-      g.addColorStop(0.55, '#7dd3fc');
-      g.addColorStop(1, '#fef9c3');
+      g.addColorStop(0, '#0284c7'); g.addColorStop(0.55, '#7dd3fc'); g.addColorStop(1, '#fef9c3');
       ctx.fillStyle = g; ctx.fillRect(0, 0, 32, 256);
       return new THREE.CanvasTexture(c);
     }
 
-    // === 5. Three.js 場景初始化 ===
     const wrap = document.getElementById('canvas-wrap');
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0xcbe8f7, 0.0042);
@@ -441,62 +336,33 @@
     renderer.toneMappingExposure = 1.08;
     wrap.appendChild(renderer.domElement);
 
-    // Sky Dome
-    const sky = new THREE.Mesh(
-      new THREE.SphereGeometry(280, 24, 16),
-      new THREE.MeshBasicMaterial({ map: makeSkyTexture(), side: THREE.BackSide })
-    );
-    scene.add(sky);
-
-    // PBR 光影
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(280, 24, 16), new THREE.MeshBasicMaterial({ map: makeSkyTexture(), side: THREE.BackSide })));
     scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x4d7c0f, 1.05));
     const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
-    sun.position.set(85, 120, 60);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.near = 20; sun.shadow.camera.far = 320;
+    sun.position.set(85, 120, 60); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
     const d = 135;
-    sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
-    sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+    sun.shadow.camera.left = -d; sun.shadow.camera.right = d; sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
     scene.add(sun);
 
-    // 地面與十字道路
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(260, 260),
-      new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.92 })
-    );
-    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
-    scene.add(ground);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.92 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
     const roadMat = new THREE.MeshStandardMaterial({ map: makeRoadTexture(), roughness: 0.82 });
     const roadNS = new THREE.Mesh(new THREE.PlaneGeometry(22, 240), roadMat);
-    roadNS.rotation.x = -Math.PI / 2; roadNS.position.y = 0.05; roadNS.receiveShadow = true;
-    scene.add(roadNS);
+    roadNS.rotation.x = -Math.PI / 2; roadNS.position.y = 0.05; roadNS.receiveShadow = true; scene.add(roadNS);
     const roadEW = new THREE.Mesh(new THREE.PlaneGeometry(240, 22), roadMat);
-    roadEW.rotation.x = -Math.PI / 2; roadEW.position.y = 0.06; roadEW.receiveShadow = true;
-    scene.add(roadEW);
+    roadEW.rotation.x = -Math.PI / 2; roadEW.position.y = 0.06; roadEW.receiveShadow = true; scene.add(roadEW);
 
-    // 建築物與防碰撞箱
     const colliders = [];
     const palette = ['#e2e8f0', '#cbd5e1', '#dbeafe', '#fef3c7', '#e0e7ff'];
     function addBuilding(x, z, w, h, d, signText, signBg) {
       const tex = makeBuildingTexture(palette[Math.floor(Math.random() * palette.length)]);
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, d),
-        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.08 })
-      );
-      mesh.position.set(x, h / 2, z);
-      mesh.castShadow = true; mesh.receiveShadow = true;
-      scene.add(mesh);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.08 }));
+      mesh.position.set(x, h / 2, z); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh);
       colliders.push({ minX: x - w / 2 - 1.2, maxX: x + w / 2 + 1.2, minZ: z - d / 2 - 1.2, maxZ: z + d / 2 + 1.2 });
-
       if (signText) {
-        const sign = new THREE.Mesh(
-          new THREE.BoxGeometry(Math.min(w * 0.85, 20), 3.6, 0.7),
-          new THREE.MeshStandardMaterial({ map: makeSignTexture(signText, signBg), emissive: 0x111827, roughness: 0.35 })
-        );
-        sign.position.set(x, Math.min(h - 3, 15), z + d / 2 + 0.45);
-        scene.add(sign);
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(Math.min(w * 0.85, 20), 3.6, 0.7), new THREE.MeshStandardMaterial({ map: makeSignTexture(signText, signBg), roughness: 0.35 }));
+        sign.position.set(x, Math.min(h - 3, 15), z + d / 2 + 0.45); scene.add(sign);
       }
     }
 
@@ -509,10 +375,8 @@
     addBuilding(-92, 0, 22, 36, 26, '公屋大廈', '#475569');
     addBuilding(92, 0, 22, 38, 26, '商場中心', '#334155');
 
-    // 樹仔裝飾
     for (let i = 0; i < 36; i++) {
-      const ang = (i / 36) * Math.PI * 2;
-      const rad = 36 + (i % 3) * 28;
+      const ang = (i / 36) * Math.PI * 2, rad = 36 + (i % 3) * 28;
       const tx = Math.cos(ang) * rad, tz = Math.sin(ang) * rad;
       if (Math.abs(tx) < 14 || Math.abs(tz) < 14) continue;
       if (colliders.some(b => tx > b.minX - 2 && tx < b.maxX + 2 && tz > b.minZ - 2 && tz < b.maxZ + 2)) continue;
@@ -523,14 +387,65 @@
       scene.add(trunk, crown);
     }
 
-    // === 6. 玩家角色、單車、滑板車模型 ===
+    // === 方案 A 角色設計：白 T-shirt、深藍短褲、白襪、橢圓形波鞋、無頭髮／無頭帶 ===
     const playerGroup = new THREE.Group();
-    const bodyMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.65, 1.3, 4, 8), new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.45 }));
-    bodyMesh.position.y = 1.65; bodyMesh.castShadow = true;
-    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 }));
-    headMesh.position.y = 2.95; headMesh.castShadow = true;
-    playerGroup.add(bodyMesh, headMesh);
+    const avatarRig = new THREE.Group();
 
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+    const shortsMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.65 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf5d0a9, roughness: 0.6 });
+    const sockMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45 });
+
+    // 頭部（簡潔、無頭髮、無頭帶）
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.54, 16, 16), skinMat);
+    head.position.set(0, 2.95, 0); head.castShadow = true;
+    avatarRig.add(head);
+
+    // 白 T-shirt 軀幹
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.15, 0.66), shirtMat);
+    torso.position.set(0, 1.88, 0); torso.castShadow = true;
+    avatarRig.add(torso);
+
+    // 深藍短褲髖部
+    const pelvis = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.46, 0.66), shortsMat);
+    pelvis.position.set(0, 1.15, 0); pelvis.castShadow = true;
+    avatarRig.add(pelvis);
+
+    // 左右手臂
+    function makeArm(side) {
+      const pivot = new THREE.Group();
+      pivot.position.set(side * 0.78, 2.32, 0);
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.17, 0.35, 10), shirtMat);
+      sleeve.position.y = -0.15; sleeve.castShadow = true;
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.62, 10), skinMat);
+      forearm.position.y = -0.58; forearm.castShadow = true;
+      pivot.add(sleeve, forearm);
+      return pivot;
+    }
+    const leftArm = makeArm(-1), rightArm = makeArm(1);
+    avatarRig.add(leftArm, rightArm);
+
+    // 左右腿（短褲＋白襪＋橢圓形波鞋）
+    function makeLeg(side) {
+      const pivot = new THREE.Group();
+      pivot.position.set(side * 0.32, 1.0, 0);
+      const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.46), shortsMat);
+      thigh.position.y = -0.16; thigh.castShadow = true;
+      const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.14, 0.56, 10), sockMat);
+      sock.position.y = -0.58; sock.castShadow = true;
+      const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), shoeMat);
+      shoe.scale.set(0.85, 0.62, 1.48);
+      shoe.position.set(0, -0.86, 0.12); shoe.castShadow = true;
+      pivot.add(thigh, sock, shoe);
+      return pivot;
+    }
+    const leftLeg = makeLeg(-1), rightLeg = makeLeg(1);
+    avatarRig.add(leftLeg, rightLeg);
+
+    playerGroup.add(avatarRig);
+
+    // 單車模型
     const bikeGroup = new THREE.Group();
     const wheelGeo = new THREE.TorusGeometry(0.75, 0.12, 8, 18);
     const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5, roughness: 0.4 });
@@ -542,6 +457,7 @@
     bikeGroup.visible = false;
     playerGroup.add(bikeGroup);
 
+    // 滑板車模型
     const scooterGroup = new THREE.Group();
     const deck = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 1.55), new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.3 }));
     deck.position.set(0, 0.25, 0);
@@ -555,60 +471,33 @@
 
     scene.add(playerGroup);
 
-    // === 7. 6 個彩色光柱標記點 ===
+    // 光柱標記
     const beacons = MISSIONS.map(m => {
       const meta = DIFF_META[m.difficulty];
-      const group = new THREE.Group();
-      group.position.set(m.x, 0, m.z);
-
-      const pillar = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.2, 2.2, 28, 16, 1, true),
-        new THREE.MeshBasicMaterial({ color: meta.color, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false })
-      );
+      const group = new THREE.Group(); group.position.set(m.x, 0, m.z);
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 28, 16, 1, true), new THREE.MeshBasicMaterial({ color: meta.color, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false }));
       pillar.position.y = 14;
-
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(3.4, 0.28, 8, 28),
-        new THREE.MeshBasicMaterial({ color: meta.color })
-      );
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.28, 8, 28), new THREE.MeshBasicMaterial({ color: meta.color }));
       ring.rotation.x = Math.PI / 2; ring.position.y = 0.35;
-
-      const marker = new THREE.Mesh(
-        new THREE.OctahedronGeometry(1.5, 0),
-        new THREE.MeshStandardMaterial({ color: meta.color, emissive: meta.color, emissiveIntensity: 0.45 })
-      );
+      const marker = new THREE.Mesh(new THREE.OctahedronGeometry(1.5, 0), new THREE.MeshStandardMaterial({ color: meta.color, emissive: meta.color, emissiveIntensity: 0.45 }));
       marker.position.y = 7.5;
-
-      group.add(pillar, ring, marker);
-      scene.add(group);
-      return { mission: m, group, pillar, ring, marker, completed: false };
+      group.add(pillar, ring, marker); scene.add(group);
+      return { mission: m, group, marker, completed: false };
     });
 
-    // === 8. 遊戲狀態 ===
     const VEHICLES = ['walk', 'scooter', 'bike'];
     const VEHICLE_LABELS = { walk: '🚶 步行', scooter: '🛴 滑板車', bike: '🚲 單車' };
     const VEHICLE_SPEEDS = { walk: 16, scooter: 24, bike: 33 };
 
-    let gameActive = false;
-    let timeLeft = GAME_DURATION_SEC;
-    let score = 0;
-    let wrongAttemptsTotal = 0;
-    let vehicleIdx = 0;
-    let activeBeacon = null;
-    let currentPuzzle = null;
-    let selectedSlots = [];
-    let puzzleWrongCount = 0;
-    let lastTime = performance.now();
+    let gameActive = false, timeLeft = GAME_DURATION_SEC, score = 0, wrongAttemptsTotal = 0, vehicleIdx = 0;
+    let activeBeacon = null, currentPuzzle = null, selectedSlots = [], puzzleWrongCount = 0;
+    let lastTime = performance.now(), walkPhase = 0;
 
-    const keys = {};
-    const joyVec = { x: 0, y: 0 };
-
+    const keys = {}, joyVec = { x: 0, y: 0 };
     const toastEl = document.getElementById('toast');
     function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
     }
 
     function updateHud() {
@@ -616,294 +505,145 @@
       const s = String(Math.floor(timeLeft % 60)).padStart(2, '0');
       document.getElementById('hud-time').textContent = `⏱ ${m}:${s}`;
       document.getElementById('hud-score').textContent = `⭐ ${score} 分`;
-      const done = beacons.filter(b => b.completed).length;
-      document.getElementById('hud-progress').textContent = `📍 ${done} / ${beacons.length}`;
+      document.getElementById('hud-progress').textContent = `📍 ${beacons.filter(b => b.completed).length} / ${beacons.length}`;
       const v = VEHICLES[vehicleIdx];
       document.getElementById('hud-vehicle').textContent = VEHICLE_LABELS[v];
       bikeGroup.visible = v === 'bike';
       scooterGroup.visible = v === 'scooter';
+      avatarRig.position.y = v === 'bike' ? 0.62 : (v === 'scooter' ? 0.25 : 0);
     }
 
-    function cycleVehicle() {
-      vehicleIdx = (vehicleIdx + 1) % VEHICLES.length;
-      playTone(520, 0.09, 'triangle');
-      updateHud();
-    }
+    function cycleVehicle() { vehicleIdx = (vehicleIdx + 1) % VEHICLES.length; playTone(520, 0.09, 'triangle'); updateHud(); }
 
-    // === 9. 重組句子小遊戲邏輯 ===
     function openPuzzle(beacon) {
       if (!gameActive || beacon.completed) return;
-      activeBeacon = beacon;
-      currentPuzzle = beacon.mission;
-      puzzleWrongCount = 0;
-      selectedSlots = [];
-
+      activeBeacon = beacon; currentPuzzle = beacon.mission; puzzleWrongCount = 0; selectedSlots = [];
       document.getElementById('puzzle-title').textContent = `${currentPuzzle.place}・重組句子`;
-      const meta = DIFF_META[currentPuzzle.difficulty];
-      document.getElementById('puzzle-meta').textContent = `${meta.label}`;
+      document.getElementById('puzzle-meta').textContent = DIFF_META[currentPuzzle.difficulty].label;
       document.getElementById('puzzle-hint').textContent = `提示：${currentPuzzle.hint}`;
       document.getElementById('puzzle-feedback').textContent = '';
       document.getElementById('puzzle-feedback').className = 'feedback';
-
-      // 打亂詞語卡
-      const shuffled = currentPuzzle.chunks
-        .map((text, idx) => ({ text, idx }))
-        .sort(() => Math.random() - 0.5);
-      currentPuzzle._shuffled = shuffled;
-
+      currentPuzzle._shuffled = currentPuzzle.chunks.map((text, idx) => ({ text, idx })).sort(() => Math.random() - 0.5);
       renderPuzzle();
       document.getElementById('puzzle-modal').classList.add('open');
     }
 
     function renderPuzzle() {
-      const slotArea = document.getElementById('slot-area');
-      const poolArea = document.getElementById('pool-area');
-      slotArea.innerHTML = '';
-      poolArea.innerHTML = '';
-
+      const slotArea = document.getElementById('slot-area'), poolArea = document.getElementById('pool-area');
+      slotArea.innerHTML = ''; poolArea.innerHTML = '';
       selectedSlots.forEach((item, pos) => {
-        const btn = document.createElement('button');
-        btn.className = 'word-chip';
-        btn.textContent = item.text;
-        btn.onclick = () => {
-          selectedSlots.splice(pos, 1);
-          renderPuzzle();
-        };
+        const btn = document.createElement('button'); btn.className = 'word-chip'; btn.textContent = item.text;
+        btn.onclick = () => { selectedSlots.splice(pos, 1); renderPuzzle(); };
         slotArea.appendChild(btn);
       });
-
       currentPuzzle._shuffled.forEach((item, poolIdx) => {
         const used = selectedSlots.some(s => s.poolIdx === poolIdx);
-        const btn = document.createElement('button');
-        btn.className = `word-chip ${used ? 'used' : ''}`;
-        btn.textContent = item.text;
-        btn.onclick = () => {
-          if (used) return;
-          selectedSlots.push({ poolIdx, text: item.text });
-          playTone(660, 0.06, 'sine');
-          renderPuzzle();
-        };
+        const btn = document.createElement('button'); btn.className = `word-chip ${used ? 'used' : ''}`; btn.textContent = item.text;
+        btn.onclick = () => { if (used) return; selectedSlots.push({ poolIdx, text: item.text }); playTone(660, 0.06, 'sine'); renderPuzzle(); };
         poolArea.appendChild(btn);
       });
     }
 
     document.getElementById('btn-reset-puzzle').onclick = () => { selectedSlots = []; renderPuzzle(); };
-    document.getElementById('btn-close-puzzle').onclick = () => {
-      document.getElementById('puzzle-modal').classList.remove('open');
-      activeBeacon = null;
-    };
-
+    document.getElementById('btn-close-puzzle').onclick = () => { document.getElementById('puzzle-modal').classList.remove('open'); activeBeacon = null; };
     document.getElementById('btn-submit-puzzle').onclick = () => {
       const fb = document.getElementById('puzzle-feedback');
-      if (selectedSlots.length !== currentPuzzle.chunks.length) {
-        fb.textContent = '請先將所有詞語卡排入上方句子欄。';
-        fb.className = 'feedback err';
-        return;
-      }
-      const attempt = selectedSlots.map(s => s.text).join('') + '。';
-      const normalizedAttempt = attempt.replace(/。。$/, '。');
-      if (normalizedAttempt === currentPuzzle.answer) {
-        score += currentPuzzle.baseScore;
-        activeBeacon.completed = true;
-        activeBeacon.group.visible = false;
-        playTone(880, 0.22, 'triangle');
-        showToast(`答啱啦！+${currentPuzzle.baseScore} 分`);
-        document.getElementById('puzzle-modal').classList.remove('open');
-        activeBeacon = null;
-        updateHud();
-
-        if (beacons.every(b => b.completed)) {
-          endGame('已完成全部 6 個社區標記點！');
-        }
+      if (selectedSlots.length !== currentPuzzle.chunks.length) { fb.textContent = '請先將所有詞語卡排入上方句子欄。'; fb.className = 'feedback err'; return; }
+      const attempt = (selectedSlots.map(s => s.text).join('') + '。').replace(/。。$/, '。');
+      if (attempt === currentPuzzle.answer) {
+        score += currentPuzzle.baseScore; activeBeacon.completed = true; activeBeacon.group.visible = false;
+        playTone(880, 0.22, 'triangle'); showToast(`答啱啦！+${currentPuzzle.baseScore} 分`);
+        document.getElementById('puzzle-modal').classList.remove('open'); activeBeacon = null; updateHud();
+        if (beacons.every(b => b.completed)) endGame('已完成全部 6 個社區標記點！');
       } else {
-        puzzleWrongCount += 1;
-        wrongAttemptsTotal += 1;
-        playTone(220, 0.2, 'sawtooth');
+        puzzleWrongCount += 1; wrongAttemptsTotal += 1; playTone(220, 0.2, 'sawtooth');
         fb.textContent = `未完全啱（第 ${puzzleWrongCount} 次嘗試）—— 標記會保留，請再調整語序重試！`;
         fb.className = 'feedback err';
       }
     };
 
-    // === 10. 結算與加分（全清 +100、全對 +100 分開計算） ===
     let lastBonusInfo = { clearedAll: false, perfectRun: false, finalScore: 0 };
-
     function endGame(reason) {
       if (!gameActive && document.getElementById('board-modal').classList.contains('open')) return;
       gameActive = false;
-
       const clearedAll = beacons.every(b => b.completed) && timeLeft > 0;
       const perfectRun = beacons.every(b => b.completed) && wrongAttemptsTotal === 0;
-      const clearBonus = clearedAll ? 100 : 0;
-      const perfectBonus = perfectRun ? 100 : 0;
+      const clearBonus = clearedAll ? 100 : 0, perfectBonus = perfectRun ? 100 : 0;
       const finalScore = score + clearBonus + perfectBonus;
-
       lastBonusInfo = { clearedAll, perfectRun, finalScore };
       document.getElementById('board-title').textContent = `🏆 挑戰結算（${reason}）`;
-      document.getElementById('score-breakdown').textContent =
-        `基礎題目分：${score} 分 ｜ 全清獎勵：+${clearBonus} 分 ｜ 零失誤獎勵：+${perfectBonus} 分 ｜ 總分：${finalScore} 分`;
+      document.getElementById('score-breakdown').textContent = `基礎題目分：${score} 分 ｜ 全清獎勵：+${clearBonus} 分 ｜ 零失誤獎勵：+${perfectBonus} 分 ｜ 總分：${finalScore} 分`;
       document.getElementById('submit-score-row').style.display = 'grid';
       document.getElementById('board-modal').classList.add('open');
       loadLeaderboard();
     }
 
-    // === 11. 排行榜（Google Apps Script + 本機備份） ===
-    function getLocalBoard() {
-      try { return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]'); }
-      catch (_) { return []; }
-    }
-    function saveLocalBoard(record) {
-      const list = getLocalBoard();
-      list.push(record);
-      list.sort((a, b) => b.score - a.score);
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
-    }
-
+    function getLocalBoard() { try { return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]'); } catch (_) { return []; } }
+    function saveLocalBoard(record) { const list = getLocalBoard(); list.push(record); list.sort((a, b) => b.score - a.score); localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list.slice(0, 30))); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
     function renderBoardRows(records) {
       const tbody = document.getElementById('leaderboard-body');
-      if (!records.length) {
-        tbody.innerHTML = '<tr><td colspan="5">暫時未有紀錄，快啲成為第一位！</td></tr>';
-        return;
-      }
-      tbody.innerHTML = records.slice(0, 15).map((r, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${escapeHtml(r.className || '-')}</td>
-          <td>${escapeHtml(r.studentName || '-')}</td>
-          <td><strong>${r.score}</strong></td>
-          <td>
-            ${r.clearedAll ? '<span class="badge badge-clear">全清</span>' : ''}
-            ${r.perfectRun ? '<span class="badge badge-perfect">零失誤</span>' : ''}
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      if (!records.length) { tbody.innerHTML = '<tr><td colspan="5">暫時未有紀錄，快啲成為第一位！</td></tr>'; return; }
+      tbody.innerHTML = records.slice(0, 15).map((r, i) => `<tr><td>${i+1}</td><td>${escapeHtml(r.className||'-')}</td><td>${escapeHtml(r.studentName||'-')}</td><td><strong>${r.score}</strong></td><td>${r.clearedAll?'<span class="badge badge-clear">全清</span>':''}${r.perfectRun?'<span class="badge badge-perfect">零失誤</span>':''}</td></tr>`).join('');
     }
 
     async function loadLeaderboard() {
       const statusEl = document.getElementById('board-status');
-      const localRows = getLocalBoard();
-      renderBoardRows(localRows);
-
-      if (!LEADERBOARD_API_URL) {
-        statusEl.textContent = '目前顯示本機備份榜（填入 Google Apps Script URL 後可全班同步）。';
-        return;
-      }
+      renderBoardRows(getLocalBoard());
+      if (!LEADERBOARD_API_URL) { statusEl.textContent = '目前顯示本機備份榜（填入 Google Apps Script URL 後可全班同步）。'; return; }
       try {
         statusEl.textContent = '正在同步全班雲端排行榜…';
-        const res = await fetch(LEADERBOARD_API_URL, { cache: 'no-store' });
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.records)) {
-          renderBoardRows(data.records);
-          statusEl.textContent = '已同步 Google Apps Script 雲端排行榜。';
-        }
-      } catch (_) {
-        statusEl.textContent = '未能連線雲端，暫時顯示本機備份榜。';
-      }
+        const data = await (await fetch(LEADERBOARD_API_URL, { cache: 'no-store' })).json();
+        if (data && data.ok && Array.isArray(data.records)) { renderBoardRows(data.records); statusEl.textContent = '已同步 Google Apps Script 雲端排行榜。'; }
+      } catch (_) { statusEl.textContent = '未能連線雲端，暫時顯示本機備份榜。'; }
     }
 
     document.getElementById('btn-save-score').onclick = async () => {
-      const className = document.getElementById('input-class').value.trim();
-      const studentName = document.getElementById('input-name').value.trim();
+      const className = document.getElementById('input-class').value.trim(), studentName = document.getElementById('input-name').value.trim();
       const statusEl = document.getElementById('board-status');
-      if (!studentName) {
-        statusEl.textContent = '請先輸入學生姓名或學號。';
-        statusEl.className = 'feedback err';
-        return;
-      }
+      if (!studentName) { statusEl.textContent = '請先輸入學生姓名或學號。'; statusEl.className = 'feedback err'; return; }
       const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-      const record = {
-        className,
-        studentName,
-        score: lastBonusInfo.finalScore,
-        clearedAll: lastBonusInfo.clearedAll,
-        perfectRun: lastBonusInfo.perfectRun,
-        timeLeft: Math.max(0, Math.floor(timeLeft)),
-        device: isTouch ? 'iPad/Touch' : 'Desktop'
-      };
-      saveLocalBoard(record);
-      renderBoardRows(getLocalBoard());
-
+      const record = { className, studentName, score: lastBonusInfo.finalScore, clearedAll: lastBonusInfo.clearedAll, perfectRun: lastBonusInfo.perfectRun, timeLeft: Math.max(0, Math.floor(timeLeft)), device: isTouch ? 'iPad/Touch' : 'Desktop' };
+      saveLocalBoard(record); renderBoardRows(getLocalBoard());
       if (LEADERBOARD_API_URL) {
         try {
-          await fetch(LEADERBOARD_API_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(record)
-          });
-          statusEl.textContent = '已提交至雲端及本機備份！1 秒後更新榜單…';
-          statusEl.className = 'feedback ok';
+          await fetch(LEADERBOARD_API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(record) });
+          statusEl.textContent = '已提交至雲端及本機備份！1 秒後更新榜單…'; statusEl.className = 'feedback ok';
           setTimeout(loadLeaderboard, 1100);
-        } catch (_) {
-          statusEl.textContent = '雲端提交失敗，已安全保留於本機備份。';
-        }
-      } else {
-        statusEl.textContent = '已儲存至本機備份榜。';
-        statusEl.className = 'feedback ok';
-      }
+        } catch (_) { statusEl.textContent = '雲端提交失敗，已安全保留於本機備份。'; }
+      } else { statusEl.textContent = '已儲存至本機備份榜。'; statusEl.className = 'feedback ok'; }
       document.getElementById('submit-score-row').style.display = 'none';
     };
 
-    // === 12. 控制與開始／重玩 ===
     function resetAndStartGame() {
-      timeLeft = GAME_DURATION_SEC;
-      score = 0;
-      wrongAttemptsTotal = 0;
-      vehicleIdx = 0;
-      playerGroup.position.set(0, 0, 0);
-      playerGroup.rotation.y = 0;
+      timeLeft = GAME_DURATION_SEC; score = 0; wrongAttemptsTotal = 0; vehicleIdx = 0;
+      playerGroup.position.set(0, 0, 0); playerGroup.rotation.y = 0;
       beacons.forEach(b => { b.completed = false; b.group.visible = true; });
       document.getElementById('guide-modal').classList.remove('open');
       document.getElementById('board-modal').classList.remove('open');
-      gameActive = true;
-      updateHud();
-      showToast('挑戰開始！搵齊 6 個社區光柱！');
+      gameActive = true; updateHud(); showToast('挑戰開始！搵齊 6 個社區光柱！');
     }
 
     document.getElementById('btn-start-game').onclick = resetAndStartGame;
     document.getElementById('btn-play-again').onclick = resetAndStartGame;
     document.getElementById('btn-guide-hud').onclick = () => document.getElementById('guide-modal').classList.add('open');
-    document.getElementById('btn-open-board-start').onclick = () => {
-      document.getElementById('submit-score-row').style.display = 'none';
-      document.getElementById('score-breakdown').textContent = '預覽排行榜';
-      document.getElementById('board-modal').classList.add('open');
-      loadLeaderboard();
-    };
-    document.getElementById('btn-board-hud').onclick = () => {
-      document.getElementById('submit-score-row').style.display = 'none';
-      document.getElementById('score-breakdown').textContent = '目前榜單';
-      document.getElementById('board-modal').classList.add('open');
-      loadLeaderboard();
-    };
+    document.getElementById('btn-open-board-start').onclick = () => { document.getElementById('submit-score-row').style.display = 'none'; document.getElementById('score-breakdown').textContent = '預覽排行榜'; document.getElementById('board-modal').classList.add('open'); loadLeaderboard(); };
+    document.getElementById('btn-board-hud').onclick = () => { document.getElementById('submit-score-row').style.display = 'none'; document.getElementById('score-breakdown').textContent = '目前榜單'; document.getElementById('board-modal').classList.add('open'); loadLeaderboard(); };
     document.getElementById('btn-refresh-board').onclick = loadLeaderboard;
     document.getElementById('btn-finish-early').onclick = () => endGame('提前交卷');
 
-    addEventListener('keydown', e => {
-      const k = e.key.toLowerCase();
-      keys[k] = true;
-      if (k === 'c' && gameActive) cycleVehicle();
-      if (k === 'e' && gameActive && nearbyBeacon) openPuzzle(nearbyBeacon);
-    });
+    addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys[k] = true; if (k === 'c' && gameActive) cycleVehicle(); if (k === 'e' && gameActive && nearbyBeacon) openPuzzle(nearbyBeacon); });
     addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
-    // iPad / 觸控搖桿
     const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     if (isTouchDevice) document.getElementById('touch-controls').style.display = 'block';
-
-    const joyZone = document.getElementById('joystick-zone');
-    const joyKnob = document.getElementById('joystick-knob');
+    const joyZone = document.getElementById('joystick-zone'), joyKnob = document.getElementById('joystick-knob');
     let joyActive = false;
     function updateJoy(clientX, clientY) {
-      const rect = joyZone.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-      let dx = clientX - cx, dy = clientY - cy;
-      const maxR = 42, dist = Math.hypot(dx, dy);
+      const r = joyZone.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let dx = clientX - cx, dy = clientY - cy; const maxR = 42, dist = Math.hypot(dx, dy);
       if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-      joyVec.x = dx / maxR; joyVec.y = dy / maxR;
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`; joyVec.x = dx / maxR; joyVec.y = dy / maxR;
     }
     joyZone.addEventListener('pointerdown', e => { joyActive = true; joyZone.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); });
     joyZone.addEventListener('pointermove', e => { if (joyActive) updateJoy(e.clientX, e.clientY); });
@@ -911,100 +651,75 @@
     document.getElementById('touch-vehicle').onclick = cycleVehicle;
     document.getElementById('touch-interact').onclick = () => { if (nearbyBeacon) openPuzzle(nearbyBeacon); };
 
-    // === 13. 雷達小地圖繪製 ===
-    const radarCanvas = document.getElementById('radar');
-    const rCtx = radarCanvas.getContext('2d');
+    const radarCanvas = document.getElementById('radar'), rCtx = radarCanvas.getContext('2d');
     function drawRadar() {
       const w = radarCanvas.width, h = radarCanvas.height, cx = w / 2, cy = h / 2;
-      rCtx.clearRect(0, 0, w, h);
-      rCtx.fillStyle = 'rgba(15, 23, 42, 0.85)'; rCtx.fillRect(0, 0, w, h);
-      const scale = 1.05;
+      rCtx.clearRect(0, 0, w, h); rCtx.fillStyle = 'rgba(15, 23, 42, 0.85)'; rCtx.fillRect(0, 0, w, h);
       beacons.forEach(b => {
         if (b.completed) return;
-        const dx = (b.mission.x - playerGroup.position.x) * scale;
-        const dz = (b.mission.z - playerGroup.position.z) * scale;
-        if (Math.hypot(dx, dz) < cx - 10) {
-          rCtx.fillStyle = DIFF_META[b.mission.difficulty].hex;
-          rCtx.beginPath(); rCtx.arc(cx + dx, cy + dz, 6, 0, Math.PI * 2); rCtx.fill();
-        }
+        const dx = (b.mission.x - playerGroup.position.x) * 1.05, dz = (b.mission.z - playerGroup.position.z) * 1.05;
+        if (Math.hypot(dx, dz) < cx - 10) { rCtx.fillStyle = DIFF_META[b.mission.difficulty].hex; rCtx.beginPath(); rCtx.arc(cx + dx, cy + dz, 6, 0, Math.PI * 2); rCtx.fill(); }
       });
-      rCtx.fillStyle = '#ffffff';
-      rCtx.beginPath(); rCtx.moveTo(cx, cy - 9); rCtx.lineTo(cx - 6, cy + 7); rCtx.lineTo(cx + 6, cy + 7); rCtx.closePath();
-      rCtx.fill();
+      rCtx.fillStyle = '#ffffff'; rCtx.beginPath(); rCtx.moveTo(cx, cy - 9); rCtx.lineTo(cx - 6, cy + 7); rCtx.lineTo(cx + 6, cy + 7); rCtx.closePath(); rCtx.fill();
     }
 
-    // === 14. 主循環 ===
     let nearbyBeacon = null;
     function animate(now) {
       requestAnimationFrame(animate);
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
+      const dt = Math.min((now - lastTime) / 1000, 0.05); lastTime = now;
+      let moving = false;
 
       if (gameActive) {
-        timeLeft -= dt;
-        if (timeLeft <= 0) { timeLeft = 0; endGame('時間到'); }
-        updateHud();
-
+        timeLeft -= dt; if (timeLeft <= 0) { timeLeft = 0; endGame('時間到'); } updateHud();
         let moveX = joyVec.x, moveZ = joyVec.y;
-        if (keys['a'] || keys['arrowleft']) moveX -= 1;
-        if (keys['d'] || keys['arrowright']) moveX += 1;
-        if (keys['w'] || keys['arrowup']) moveZ -= 1;
-        if (keys['s'] || keys['arrowdown']) moveZ += 1;
-
+        if (keys['a'] || keys['arrowleft']) moveX -= 1; if (keys['d'] || keys['arrowright']) moveX += 1;
+        if (keys['w'] || keys['arrowup']) moveZ -= 1; if (keys['s'] || keys['arrowdown']) moveZ += 1;
         const len = Math.hypot(moveX, moveZ);
         if (len > 0.05) {
+          moving = true;
           const nx = moveX / Math.max(1, len), nz = moveZ / Math.max(1, len);
           const speed = VEHICLE_SPEEDS[VEHICLES[vehicleIdx]];
           const nextX = THREE.MathUtils.clamp(playerGroup.position.x + nx * speed * dt, -112, 112);
           const nextZ = THREE.MathUtils.clamp(playerGroup.position.z + nz * speed * dt, -112, 112);
-          const blocked = colliders.some(b => nextX > b.minX && nextX < b.maxX && nextZ > b.minZ && nextZ < b.maxZ);
-          if (!blocked) {
-            playerGroup.position.x = nextX;
-            playerGroup.position.z = nextZ;
+          if (!colliders.some(b => nextX > b.minX && nextX < b.maxX && nextZ > b.minZ && nextZ < b.maxZ)) {
+            playerGroup.position.x = nextX; playerGroup.position.z = nextZ;
           }
           playerGroup.rotation.y = Math.atan2(nx, nz);
         }
 
-        // 偵測附近光柱
         nearbyBeacon = null;
         for (const b of beacons) {
           if (b.completed) continue;
           b.marker.rotation.y += dt * 2.2;
           b.marker.position.y = 7.5 + Math.sin(now * 0.004 + b.mission.id) * 1.1;
-          const dist = Math.hypot(playerGroup.position.x - b.mission.x, playerGroup.position.z - b.mission.z);
-          if (dist < 6.5) { nearbyBeacon = b; break; }
+          if (Math.hypot(playerGroup.position.x - b.mission.x, playerGroup.position.z - b.mission.z) < 6.5) { nearbyBeacon = b; break; }
         }
       }
 
-      const promptEl = document.getElementById('interact-prompt');
-      const touchInteract = document.getElementById('touch-interact');
-      if (gameActive && nearbyBeacon) {
-        promptEl.textContent = `進入【${nearbyBeacon.mission.place}】重組句子（按 E 或點擊）`;
-        promptEl.style.display = 'block';
-        promptEl.onclick = () => openPuzzle(nearbyBeacon);
-        touchInteract.style.display = 'block';
+      if (moving) {
+        walkPhase += dt * (VEHICLES[vehicleIdx] === 'bike' ? 14 : 10);
+        const swing = Math.sin(walkPhase) * (VEHICLES[vehicleIdx] === 'walk' ? 0.65 : 0.25);
+        leftLeg.rotation.x = swing; rightLeg.rotation.x = -swing;
+        leftArm.rotation.x = -swing * 0.7; rightArm.rotation.x = swing * 0.7;
+        fWheel.rotation.x += dt * 12; rWheel.rotation.x += dt * 12;
       } else {
-        promptEl.style.display = 'none';
-        touchInteract.style.display = 'none';
+        leftLeg.rotation.x *= 0.85; rightLeg.rotation.x *= 0.85;
+        leftArm.rotation.x *= 0.85; rightArm.rotation.x *= 0.85;
       }
 
-      // 第三人稱跟隨相機
-      const camTarget = new THREE.Vector3(playerGroup.position.x, 16, playerGroup.position.z + 24);
-      camera.position.lerp(camTarget, 0.1);
-      camera.lookAt(playerGroup.position.x, 2.2, playerGroup.position.z - 2);
+      const promptEl = document.getElementById('interact-prompt'), touchInteract = document.getElementById('touch-interact');
+      if (gameActive && nearbyBeacon) {
+        promptEl.textContent = `進入【${nearbyBeacon.mission.place}】重組句子（按 E 或點擊）`;
+        promptEl.style.display = 'block'; promptEl.onclick = () => openPuzzle(nearbyBeacon); touchInteract.style.display = 'block';
+      } else { promptEl.style.display = 'none'; touchInteract.style.display = 'none'; }
 
-      drawRadar();
-      renderer.render(scene, camera);
+      camera.position.lerp(new THREE.Vector3(playerGroup.position.x, 16, playerGroup.position.z + 24), 0.1);
+      camera.lookAt(playerGroup.position.x, 2.2, playerGroup.position.z - 2);
+      drawRadar(); renderer.render(scene, camera);
     }
 
-    addEventListener('resize', () => {
-      camera.aspect = innerWidth / innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(innerWidth, innerHeight);
-    });
-
-    updateHud();
-    requestAnimationFrame(animate);
+    addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+    updateHud(); requestAnimationFrame(animate);
   </script>
 </body>
 </html>
